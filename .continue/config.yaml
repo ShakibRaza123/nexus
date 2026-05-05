@@ -1,0 +1,17 @@
+name: Local Config
+version: 1.0.0
+schema: v1
+
+models:
+  - name: Llama3.1
+    provider: ollama
+    model: llama3.1:8b
+
+  - name: CodeLlama
+    provider: ollama
+    model: codellama:7b
+
+tabAutocompleteModel:
+  title: CodeLlama
+  provider: ollama
+  model: codellama:7b

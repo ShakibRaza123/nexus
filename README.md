@@ -1,59 +1,158 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# XYZ Corp — Laravel RBAC Admin Panel
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Role-based access control system built with **Laravel 11** + **Tailwind CSS**.
+Single login URL (`/login`) routes each user to their role-specific dashboard.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Roles
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Role       | Dashboard URL        | Capabilities                          |
+|------------|----------------------|---------------------------------------|
+| `admin`    | `/admin/dashboard`   | Full access — create/edit/delete users, view activity log |
+| `hr`       | `/hr/dashboard`      | HR workspace                          |
+| `accounts` | `/accounts/dashboard`| Finance workspace                     |
+| `employee` | `/employee/dashboard`| Personal workspace                    |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Default Seed Accounts
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+| Role     | Email               | Password        |
+|----------|---------------------|-----------------|
+| Admin    | admin@xyz.com       | Admin@1234      |
+| HR       | hr@xyz.com          | Hr@1234         |
+| Accounts | accounts@xyz.com    | Accounts@1234   |
+| Employee | employee@xyz.com    | Employee@1234   |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## Setup
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 1. Create a new Laravel project
+```bash
+composer create-project laravel/laravel xyz-portal
+cd xyz-portal
+```
 
-### Premium Partners
+### 2. Copy all files from this repo into the project root
+Replace the following generated files with the ones provided:
+- `bootstrap/app.php`
+- `routes/web.php`
+- `resources/css/app.css`
+- `resources/js/app.js`
+- `resources/js/bootstrap.js`
+- `tailwind.config.js`
+- `vite.config.js`
+- `postcss.config.js`
+- `package.json`
+- `app/` directory
+- `database/` directory
+- `resources/views/` directory
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 3. Configure environment
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-## Contributing
+Edit `.env`:
+```
+APP_URL=https://xyz.com
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=xyz_portal
+DB_USERNAME=root
+DB_PASSWORD=your_password
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 4. Run migrations & seed
+```bash
+php artisan migrate --seed
+```
 
-## Code of Conduct
+### 5. Install & build frontend
+```bash
+npm install
+npm run build      # production
+# or
+npm run dev        # development with hot reload
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 6. Serve
+```bash
+php artisan serve
+# visit http://localhost:8000/login
+```
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## File Structure
 
-## License
+```
+app/
+├── Http/
+│   ├── Controllers/
+│   │   ├── AuthController.php        Login · Logout · Role redirect
+│   │   ├── AdminController.php       User CRUD + Activity log
+│   │   ├── DashboardController.php   HR / Accounts / Employee dashboards
+│   │   └── ProfileController.php     Own profile + password change
+│   └── Middleware/
+│       └── RoleMiddleware.php        role:admin,hr,accounts,employee
+├── Models/
+│   ├── User.php                      Role helpers + badge attributes
+│   └── ActivityLog.php               Audit log model + static recorder
+└── Providers/
+    └── AppServiceProvider.php        Tailwind pagination
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+bootstrap/
+└── app.php                           Middleware alias registration
+
+database/
+├── migrations/
+│   ├── ..._create_users_table.php
+│   └── ..._create_activity_logs_table.php
+└── seeders/
+    └── DatabaseSeeder.php            4 default accounts
+
+resources/
+├── css/app.css                       Tailwind + all component classes
+├── js/
+│   ├── app.js
+│   └── bootstrap.js
+└── views/
+    ├── auth/login.blade.php          Dark login page (single URL)
+    ├── layouts/app.blade.php         Sidebar layout (all dashboards)
+    ├── admin/
+    │   ├── dashboard.blade.php       Stats · Recent users · Activity feed
+    │   ├── activity.blade.php        Full audit trail
+    │   ├── partials/sidebar.blade.php Shared admin nav
+    │   └── users/
+    │       ├── index.blade.php       Table · Search · Filter · CRUD
+    │       ├── create.blade.php      Create user form
+    │       └── edit.blade.php        Edit user + optional password reset
+    ├── hr/dashboard.blade.php
+    ├── accounts/dashboard.blade.php
+    ├── employee/dashboard.blade.php
+    ├── profile/show.blade.php        Profile + password for all roles
+    └── errors/
+        ├── 403.blade.php
+        └── 404.blade.php
+
+routes/web.php                        All routes with role middleware groups
+tailwind.config.js
+vite.config.js
+postcss.config.js
+```
+
+---
+
+## Key Design Decisions
+
+- **Zero inline CSS** — every style uses Tailwind utility classes or named `@layer components` classes defined in `app.css`
+- **Single `/login` URL** — role detection happens server-side after authentication
+- **Middleware alias** — `role:admin` / `role:hr,admin` protects route groups
+- **Activity logging** — every login, logout, user create/update/delete/toggle is recorded with IP and actor
+- **Soft deactivation** — accounts can be deactivated without deletion; deactivated users are kicked out on next request
+- **Admin self-protection** — admin cannot delete or deactivate their own account
